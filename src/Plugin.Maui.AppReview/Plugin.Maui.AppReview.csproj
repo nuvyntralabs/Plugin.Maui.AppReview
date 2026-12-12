@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <NoWarn>$(NoWarn);CA1416;NU1608</NoWarn>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' And !$(TargetFramework.StartsWith('net11'))">21.0</SupportedOSPlatformVersion>
@@ -35,8 +35,6 @@
     <Version>1.1.1</Version>
     <MauiVersion Condition="$(TargetFramework.StartsWith('net10'))">10.0.90</MauiVersion>
     <MauiVersion Condition="$(TargetFramework.StartsWith('net11'))">11.0.0</MauiVersion>
-    <!-- Play Review 2.0.2.8 ships net10.0-android36.0 only. net11 has no binding yet. -->
-    <AssetTargetFallback Condition="$(TargetFramework.StartsWith('net11')) And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">$(AssetTargetFallback);net10.0-android36.0</AssetTargetFallback>
     <IsPackable>true</IsPackable>
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts</PackageOutputPath>
   </PropertyGroup>
@@ -44,8 +42,8 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-    <PackageReference Include="Xamarin.Google.Android.Play.Review" Version="2.0.1.11" Condition="!$(TargetFramework.StartsWith('net11'))" />
-    <PackageReference Include="Xamarin.Google.Android.Play.Review" Version="2.0.2.8" Condition="$(TargetFramework.StartsWith('net11'))" />
+    <!-- 2.0.1.x targets Android 34 and the compiler drops it on Android 36. 2.0.2.8 matches net10. net11 has no binding. -->
+    <PackageReference Include="Xamarin.Google.Android.Play.Review" Version="2.0.2.8" Condition="!$(TargetFramework.StartsWith('net11'))" />
   </ItemGroup>
 
   <ItemGroup>

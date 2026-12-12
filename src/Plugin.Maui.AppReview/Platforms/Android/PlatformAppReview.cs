@@ -1,7 +1,9 @@
 #if ANDROID
 using Android.Content;
 using Application = Android.App.Application;
+#if !NET11_0
 using Google.Android.Play.Core.Review;
+#endif
 using Microsoft.Maui.ApplicationModel;
 
 namespace Plugin.Maui.AppReview;
@@ -12,6 +14,10 @@ sealed class PlatformAppReview : IAppReviewPlatform
 
     public async Task<AppReviewOutcome> RequestAsync(AppReviewOptions options, CancellationToken cancellationToken)
     {
+#if NET11_0
+        // Play Review bindings stop at net10.0-android36.0.
+        return await OpenStoreListingAsync(options, cancellationToken).ConfigureAwait(false);
+#else
         try
         {
             return await MainThread.InvokeOnMainThreadAsync(async () =>
@@ -33,6 +39,7 @@ sealed class PlatformAppReview : IAppReviewPlatform
         {
             return AppReviewOutcome.Of(AppReviewKind.Unavailable, ex.Message);
         }
+#endif
     }
 
     public async Task<AppReviewOutcome> OpenStoreListingAsync(AppReviewOptions options, CancellationToken cancellationToken)
@@ -64,6 +71,7 @@ sealed class PlatformAppReview : IAppReviewPlatform
         }
     }
 
+#if !NET11_0
     static Task<Java.Lang.Object?> AwaitPlayTask(Android.Gms.Tasks.Task task, CancellationToken cancellationToken)
     {
         var tcs = new TaskCompletionSource<Java.Lang.Object?>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -83,5 +91,6 @@ sealed class PlatformAppReview : IAppReviewPlatform
     {
         public void OnFailure(Java.Lang.Exception error) => callback(error);
     }
+#endif
 }
 #endif
